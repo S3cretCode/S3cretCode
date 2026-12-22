@@ -9,6 +9,22 @@ const tokens = JSON.parse(fs.readFileSync(path.join(rootDir, 'design-tokens.json
 
 fs.mkdirSync(assetsDir, { recursive: true });
 
+// Remove legacy monolithic SVGs replaced by the responsive modular set.
+const staleFiles = [
+  'hero-dark.svg',
+  'hero-light.svg',
+  'about-bento-dark.svg',
+  'about-bento-light.svg',
+  'stack-dark.svg',
+  'stack-light.svg',
+];
+for (const file of staleFiles) {
+  const full = path.join(assetsDir, file);
+  if (fs.existsSync(full)) {
+    fs.unlinkSync(full);
+  }
+}
+
 function esc(str) {
   return String(str)
     .replace(/&/g, '&amp;')
@@ -18,7 +34,6 @@ function esc(str) {
     .replace(/'/g, '&apos;');
 }
 
-// Deterministic FNV-1a hash + mulberry32 PRNG for the algorithmic hero graphic.
 function fnv1a(input) {
   let h = 0x811c9dc5;
   for (let i = 0; i < input.length; i += 1) {
@@ -44,21 +59,21 @@ function estimateMonoWidth(text, fontSize) {
 }
 
 function renderPill(x, y, label, opts) {
-  const { bg, border, color, fontSize = 10.5, mono = true, padX = 8, height = 21 } = opts;
+  const { bg, border, color, fontSize = 10.6, mono = true, padX = 7.5, height = 22 } = opts;
   const width = (mono ? estimateMonoWidth(label, fontSize) : Math.ceil(label.length * fontSize * 0.56)) + padX * 2;
   const fontAttr = mono ? 'class="mono"' : 'class="sans"';
   return {
     width,
     svg: `<g transform="translate(${x}, ${y})">
       <rect width="${width}" height="${height}" rx="6" fill="${bg}" stroke="${border}" stroke-width="1"/>
-      <text x="${width / 2}" y="${height / 2 + 3.5}" text-anchor="middle" ${fontAttr} font-size="${fontSize}" font-weight="500" fill="${color}">${esc(label)}</text>
+      <text x="${width / 2}" y="${height / 2 + 3.6}" text-anchor="middle" ${fontAttr} font-size="${fontSize}" font-weight="500" fill="${color}">${esc(label)}</text>
     </g>`,
   };
 }
 
 function renderPillRow(startX, y, labels, opts) {
   let x = startX;
-  const gap = opts.gap ?? 6;
+  const gap = opts.gap ?? 5.5;
   return labels
     .map((label) => {
       const pill = renderPill(x, y, label, opts);
@@ -144,20 +159,20 @@ function wrapSvg(width, height, title, mode, defs, body) {
 function generateSignalLattice(t, x0, y0, w, h) {
   const rand = mulberry32(fnv1a('S3cretCode'));
   const dots = [];
-  for (let gx = x0 + 18; gx < x0 + w - 12; gx += 18) {
-    for (let gy = y0 + 18; gy < y0 + h - 38; gy += 18) {
-      dots.push(`<circle cx="${gx}" cy="${gy}" r="0.9" fill="${t.border}" opacity="0.72"/>`);
+  for (let gx = x0 + 20; gx < x0 + w - 14; gx += 20) {
+    for (let gy = y0 + 20; gy < y0 + h - 14; gy += 20) {
+      dots.push(`<circle cx="${gx}" cy="${gy}" r="1" fill="${t.border}" opacity="0.72"/>`);
     }
   }
 
   const curves = [];
   const curveCount = 7;
-  const centerY = y0 + (h - 32) / 2;
+  const centerY = y0 + h / 2;
   const highlightNodes = [];
 
   for (let i = 0; i < curveCount; i += 1) {
-    const freq1 = 0.014 + rand() * 0.016;
-    const freq2 = 0.028 + rand() * 0.022;
+    const freq1 = 0.013 + rand() * 0.014;
+    const freq2 = 0.025 + rand() * 0.02;
     const phase1 = rand() * Math.PI * 2;
     const phase2 = rand() * Math.PI * 2;
     const amp = 18 + rand() * 34;
@@ -181,186 +196,154 @@ function generateSignalLattice(t, x0, y0, w, h) {
 
     const d = pts.join(' ');
     if (i === 2) {
-      curves.push(`<path d="${d}" fill="none" stroke="${t.accent}" stroke-width="1.5" opacity="0.38"/>`);
-      curves.push(`<path d="${d}" fill="none" stroke="${t.accent}" stroke-width="2" stroke-linecap="round" class="signal-flow"/>`);
+      curves.push(`<path d="${d}" fill="none" stroke="${t.accent}" stroke-width="1.8" opacity="0.4"/>`);
+      curves.push(`<path d="${d}" fill="none" stroke="${t.accent}" stroke-width="2.4" stroke-linecap="round" class="signal-flow"/>`);
     } else if (i === 4) {
-      curves.push(`<path d="${d}" fill="none" stroke="${t.secondary}" stroke-width="1.3" opacity="0.32"/>`);
-      curves.push(`<path d="${d}" fill="none" stroke="${t.secondary}" stroke-width="1.8" stroke-linecap="round" class="signal-flow-slow"/>`);
+      curves.push(`<path d="${d}" fill="none" stroke="${t.secondary}" stroke-width="1.6" opacity="0.34"/>`);
+      curves.push(`<path d="${d}" fill="none" stroke="${t.secondary}" stroke-width="2.2" stroke-linecap="round" class="signal-flow-slow"/>`);
     } else {
-      const opacity = (0.16 + rand() * 0.16).toFixed(2);
-      curves.push(`<path d="${d}" fill="none" stroke="${t.textMuted}" stroke-width="1" opacity="${opacity}"/>`);
+      const opacity = (0.18 + rand() * 0.16).toFixed(2);
+      curves.push(`<path d="${d}" fill="none" stroke="${t.textMuted}" stroke-width="1.1" opacity="${opacity}"/>`);
     }
   }
 
-  // Keep exactly 12 clean lattice nodes.
   const nodesSvg = highlightNodes
     .slice(0, 12)
     .map((n, idx) => {
       const color = n.group === 'accent' ? t.accent : t.secondary;
       const cls = idx % 3 === 0 ? 'node-a' : idx % 3 === 1 ? 'node-b' : 'node-c';
       return `<g class="${cls}">
-        <circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="4.5" fill="${color}" opacity="0.18"/>
-        <circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="2" fill="${color}"/>
+        <circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="5" fill="${color}" opacity="0.2"/>
+        <circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="2.3" fill="${color}"/>
       </g>`;
     })
     .join('\n');
 
-  // Subtle vertical axis ticks framing the field.
-  const axisLine = `<line x1="${x0 + 14}" y1="${centerY.toFixed(1)}" x2="${x0 + w - 14}" y2="${centerY.toFixed(1)}" stroke="${t.border}" stroke-width="1" stroke-dasharray="3 4"/>`;
+  const axisLine = `<line x1="${x0 + 16}" y1="${centerY.toFixed(1)}" x2="${x0 + w - 16}" y2="${centerY.toFixed(1)}" stroke="${t.border}" stroke-width="1" stroke-dasharray="3 4"/>`;
 
   return { dots: dots.join(''), axisLine, curves: curves.join('\n'), nodesSvg };
 }
 
-function buildHero(mode, t) {
-  const w = 880;
-  const h = 308;
-  const divX = 516;
-  const lattice = generateSignalLattice(t, divX, 37, w - divX, h - 37);
-
+function buildHeroTerminal(mode, t) {
+  const w = 440;
+  const h = 302;
   const defs = `
-    <clipPath id="hero-clip">
-      <rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="12"/>
+    <clipPath id="ht-clip-${mode}">
+      <rect x="3" y="4" width="434" height="294" rx="12"/>
     </clipPath>
-    <clipPath id="lattice-clip">
-      <rect x="${divX + 1}" y="37" width="${w - divX - 2}" height="${h - 38}"/>
-    </clipPath>
-    <linearGradient id="header-grad-${mode}" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="ht-header-${mode}" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="${t.surfaceAlt}"/>
       <stop offset="100%" stop-color="${t.surface}"/>
     </linearGradient>
-    <linearGradient id="lattice-bg-${mode}" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="${t.surfaceAlt}" stop-opacity="0.55"/>
-      <stop offset="100%" stop-color="${t.canvas}" stop-opacity="0.45"/>
-    </linearGradient>
   `;
-
   const body = `
-  <rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="12" fill="${t.surface}" stroke="${t.border}" stroke-width="1"/>
-  <g clip-path="url(#hero-clip)">
-    <!-- Window Title Bar -->
-    <rect x="0" y="0" width="${w}" height="36" fill="url(#header-grad-${mode})"/>
-    <line x1="0" y1="36.5" x2="${w}" y2="36.5" stroke="${t.border}" stroke-width="1"/>
-    <circle cx="20" cy="18.5" r="4.8" fill="${t.dotClose}" opacity="0.88"/>
-    <circle cx="36" cy="18.5" r="4.8" fill="${t.dotMin}" opacity="0.88"/>
-    <circle cx="52" cy="18.5" r="4.8" fill="${t.dotMax}" opacity="0.88"/>
-    <text x="${w / 2}" y="22.5" text-anchor="middle" class="mono" font-size="11.5" fill="${t.textMuted}">s3cretcode@github: ~</text>
-    <g transform="translate(${w - 72}, 13)">
-      <circle cx="4" cy="5.5" r="3.4" fill="${t.accent}" class="pulse-dot"/>
-      <text x="14" y="9.5" class="mono" font-size="10.5" fill="${t.accent}">active</text>
-    </g>
+  <rect x="3" y="4" width="434" height="294" rx="12" fill="${t.surface}" stroke="${t.border}" stroke-width="1"/>
+  <g clip-path="url(#ht-clip-${mode})">
+    <rect x="3" y="4" width="434" height="36" fill="url(#ht-header-${mode})"/>
+    <line x1="3" y1="40.5" x2="437" y2="40.5" stroke="${t.border}" stroke-width="1"/>
+    <circle cx="24" cy="22" r="5" fill="${t.dotClose}" opacity="0.9"/>
+    <circle cx="40" cy="22" r="5" fill="${t.dotMin}" opacity="0.9"/>
+    <circle cx="56" cy="22" r="5" fill="${t.dotMax}" opacity="0.9"/>
+    <text x="220" y="26" text-anchor="middle" class="mono" font-size="11.8" fill="${t.textMuted}">s3cretcode@github: ~</text>
 
-    <!-- Left Pane: Terminal Session -->
     <g class="s1">
-      <text x="28" y="68" class="mono" font-size="12" fill="${t.textMuted}"><tspan fill="${t.accent}">$</tspan> whoami</text>
-      <text x="28" y="103" class="sans" font-size="29" font-weight="700" letter-spacing="-0.6" fill="${t.textPrimary}">S3cretCode</text>
-      <text x="28" y="125" class="sans" font-size="12.5" fill="${t.textSecondary}">interactive web apps, science tools, and browser experiments</text>
+      <text x="26" y="69" class="mono" font-size="13" fill="${t.textMuted}"><tspan fill="${t.accent}">$</tspan> whoami</text>
+      <text x="26" y="106" class="sans" font-size="31" font-weight="700" letter-spacing="-0.7" fill="${t.textPrimary}">S3cretCode</text>
+      <text x="26" y="128" class="sans" font-size="13.2" fill="${t.textSecondary}">web apps, science tools, browser builds</text>
     </g>
 
     <g class="s2">
-      <text x="28" y="160" class="mono" font-size="12" fill="${t.textMuted}"><tspan fill="${t.accent}">$</tspan> cat focus.txt</text>
-      <text x="28" y="182" class="sans" font-size="12.5" fill="${t.textPrimary}">I build web projects that people can open and test right away.</text>
-      <text x="28" y="201" class="sans" font-size="12.5" fill="${t.textSecondary}">Clear UI on the surface, real mechanics underneath.</text>
+      <text x="26" y="160" class="mono" font-size="13" fill="${t.textMuted}"><tspan fill="${t.accent}">$</tspan> cat focus.txt</text>
+      <text x="26" y="182" class="sans" font-size="13.6" fill="${t.textPrimary}">I build interactive tools you can open and</text>
+      <text x="26" y="202" class="sans" font-size="13.6" fill="${t.textSecondary}">test right away in any browser.</text>
     </g>
 
     <g class="s3">
-      <text x="28" y="233" class="mono" font-size="12" fill="${t.textMuted}"><tspan fill="${t.accent}">$</tspan> ls ./shipped</text>
-      <text x="28" y="253" class="mono" font-size="11" fill="${t.accent}">getpointr/  <tspan fill="${t.secondary}">chargedup/</tspan>  lakeside-farm/  <tspan fill="${t.secondary}">artifacts/</tspan>  cyberctf/</text>
+      <text x="26" y="232" class="mono" font-size="13" fill="${t.textMuted}"><tspan fill="${t.accent}">$</tspan> ls ./shipped</text>
+      <text x="26" y="252" class="mono" font-size="12.2" fill="${t.accent}">getpointr/  <tspan fill="${t.secondary}">chargedup/</tspan>  lakeside-farm/</text>
+      <text x="26" y="270" class="mono" font-size="12.2" fill="${t.secondary}">artifacts-project/  <tspan fill="${t.accent}">cyberctf/</tspan></text>
     </g>
 
     <g class="s4">
-      <text x="28" y="283" class="mono" font-size="12" fill="${t.accent}">$</text>
-      <rect x="41" y="271.5" width="7.5" height="14" rx="1.5" fill="${t.accent}" class="blink"/>
+      <text x="26" y="289" class="mono" font-size="12.5" fill="${t.accent}">$</text>
+      <rect x="40" y="278" width="8" height="13" rx="1.5" fill="${t.accent}" class="blink"/>
+    </g>
+  </g>
+  `;
+  return wrapSvg(w, h, 'S3cretCode terminal intro card', mode, defs, body);
+}
+
+function buildHeroLattice(mode, t) {
+  const w = 440;
+  const h = 302;
+  const lattice = generateSignalLattice(t, 4, 41, 432, 214);
+  const defs = `
+    <clipPath id="hl-clip-${mode}">
+      <rect x="3" y="4" width="434" height="294" rx="12"/>
+    </clipPath>
+    <clipPath id="hl-field-${mode}">
+      <rect x="4" y="41" width="432" height="214"/>
+    </clipPath>
+    <linearGradient id="hl-header-${mode}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${t.surfaceAlt}"/>
+      <stop offset="100%" stop-color="${t.surface}"/>
+    </linearGradient>
+    <linearGradient id="hl-bg-${mode}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="${t.surfaceAlt}" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="${t.canvas}" stop-opacity="0.45"/>
+    </linearGradient>
+  `;
+  const body = `
+  <rect x="3" y="4" width="434" height="294" rx="12" fill="${t.surface}" stroke="${t.border}" stroke-width="1"/>
+  <g clip-path="url(#hl-clip-${mode})">
+    <rect x="3" y="4" width="434" height="36" fill="url(#hl-header-${mode})"/>
+    <line x1="3" y1="40.5" x2="437" y2="40.5" stroke="${t.border}" stroke-width="1"/>
+    <text x="22" y="26" class="mono" font-size="10.8" letter-spacing="0.7" fill="${t.textMuted}">SIGNAL LATTICE // DETERMINISTIC</text>
+    <g transform="translate(364, 16.5)">
+      <circle cx="4" cy="5.5" r="3.6" fill="${t.accent}" class="pulse-dot"/>
+      <text x="14" y="9.5" class="mono" font-size="11.2" fill="${t.accent}">active</text>
     </g>
 
-    <!-- Divider -->
-    <line x1="${divX}.5" y1="36" x2="${divX}.5" y2="${h}" stroke="${t.border}" stroke-width="1"/>
-
-    <!-- Right Pane: Deterministic Signal Lattice -->
-    <g clip-path="url(#lattice-clip)">
-      <rect x="${divX + 1}" y="37" width="${w - divX - 1}" height="${h - 37}" fill="url(#lattice-bg-${mode})"/>
-      <text x="${divX + 20}" y="60" class="mono" font-size="10" letter-spacing="0.8" fill="${t.textMuted}">SIGNAL LATTICE // DETERMINISTIC</text>
+    <g clip-path="url(#hl-field-${mode})">
+      <rect x="4" y="41" width="432" height="214" fill="url(#hl-bg-${mode})"/>
       ${lattice.dots}
       ${lattice.axisLine}
       ${lattice.curves}
       ${lattice.nodesSvg}
-      <!-- Right Pane Telemetry Footer -->
-      <line x1="${divX + 1}" y1="${h - 36.5}" x2="${w}" y2="${h - 36.5}" stroke="${t.borderSubtle}" stroke-width="1"/>
-      <text x="${divX + 20}" y="${h - 14.5}" class="mono" font-size="10.2" fill="${t.textMuted}">SEED <tspan fill="${t.textPrimary}">0xS3CR3T</tspan></text>
-      <text x="${divX + 178}" y="${h - 14.5}" class="mono" font-size="10.2" fill="${t.textMuted}">REPOS <tspan fill="${t.accent}">05</tspan></text>
-      <text x="${divX + 278}" y="${h - 14.5}" class="mono" font-size="10.2" fill="${t.textMuted}">LIVE <tspan fill="${t.secondary}">04</tspan></text>
     </g>
+
+    <line x1="3" y1="255.5" x2="437" y2="255.5" stroke="${t.borderSubtle}" stroke-width="1"/>
+    <text x="24" y="281" class="mono" font-size="11.8" fill="${t.textMuted}">SEED <tspan fill="${t.textPrimary}">0xS3CR3T</tspan></text>
+    <text x="232" y="281" text-anchor="middle" class="mono" font-size="11.8" fill="${t.textMuted}">REPOS <tspan fill="${t.accent}">05</tspan></text>
+    <text x="414" y="281" text-anchor="end" class="mono" font-size="11.8" fill="${t.textMuted}">LIVE <tspan fill="${t.secondary}">04</tspan></text>
   </g>
   `;
-
-  return wrapSvg(w, h, 'S3cretCode terminal hero and deterministic signal lattice', mode, defs, body);
+  return wrapSvg(w, h, 'Deterministic signal lattice card', mode, defs, body);
 }
 
-function buildAboutBento(mode, t) {
-  const w = 880;
-  const h = 146;
-  const cardW = 282;
-  const cardH = 144;
-  const gap = 17;
-
-  const cards = [
-    {
-      label: '01 / HOW I BUILD',
-      color: t.accent,
-      lines: [
-        'Start with a real problem or class',
-        'topic, then turn it into something',
-        'interactive you can actually click',
-        'through in a browser.',
-      ],
-    },
-    {
-      label: '02 / WORKING ON',
-      color: t.secondary,
-      lines: [
-        'Refining GetPointr (remote phone',
-        'guidance without remote control)',
-        'and polishing smaller web',
-        'simulations and visual tools.',
-      ],
-    },
-    {
-      label: '03 / STACK CHOICE',
-      color: t.projects.chargedup,
-      lines: [
-        'TypeScript, Next.js, and Supabase',
-        'when an app needs live sync. Plain',
-        'HTML, CSS, and JS when a',
-        'zero-build static site is faster.',
-      ],
-    },
-  ];
-
-  const body = cards
-    .map((card, i) => {
-      const cx = i * (cardW + gap);
-      const textLines = card.lines
-        .map(
-          (line, li) =>
-            `<text x="20" y="${61 + li * 19}" class="sans" font-size="12.5" fill="${t.textSecondary}">${esc(line)}</text>`
-        )
-        .join('\n');
-      return `<g transform="translate(${cx}, 1)">
-        <rect x="0.5" y="0" width="${cardW - 1}" height="${cardH}" rx="12" fill="${t.surface}" stroke="${t.border}" stroke-width="1"/>
-        <circle cx="24" cy="27" r="3" fill="${card.color}"/>
-        <text x="35" y="31" class="mono" font-size="10.2" font-weight="600" letter-spacing="0.7" fill="${t.textMuted}">${esc(card.label)}</text>
-        <line x1="20" y1="42" x2="${cardW - 20}" y2="42" stroke="${t.borderSubtle}" stroke-width="1"/>
-        ${textLines}
-      </g>`;
-    })
+function buildAboutCard(mode, t, card) {
+  const w = 440;
+  const h = 166;
+  const lines = card.lines
+    .map(
+      (line, idx) =>
+        `<text x="26" y="${73 + idx * 21}" class="sans" font-size="13.6" fill="${t.textSecondary}">${esc(line)}</text>`
+    )
     .join('\n');
-
-  return wrapSvg(w, h, 'About S3cretCode bento cards', mode, '', body);
+  const body = `
+  <rect x="3" y="4" width="434" height="158" rx="12" fill="${t.surface}" stroke="${t.border}" stroke-width="1"/>
+  <circle cx="30" cy="30" r="3.4" fill="${card.color}"/>
+  <text x="42" y="34" class="mono" font-size="11.2" font-weight="600" letter-spacing="0.7" fill="${t.textMuted}">${esc(card.label)}</text>
+  <line x1="26" y1="47.5" x2="414" y2="47.5" stroke="${t.borderSubtle}" stroke-width="1"/>
+  ${lines}
+  `;
+  return wrapSvg(w, h, card.label, mode, '', body);
 }
 
-function renderProjectLogo(id, mode, t) {
+function renderProjectLogo(id, mode, t, x, y, size) {
   if (id === 'getpointr') {
-    // Gentle Beacon mark from GetPointr/src/components/Logo.tsx (40x40)
-    return `<g transform="translate(28, 49)">
+    const scale = size / 40;
+    return `<g transform="translate(${x}, ${y}) scale(${scale})">
       <rect width="40" height="40" rx="10" fill="#232830"/>
       <rect x="0.75" y="0.75" width="38.5" height="38.5" rx="9.25" stroke="#F6F5F0" stroke-opacity="0.16" stroke-width="1.5" fill="none"/>
       <path d="M 23.8 30.8 A 11.5 11.5 0 1 1 30.8 23.6" fill="none" stroke="#78A3C8" stroke-width="3.6" stroke-linecap="round"/>
@@ -369,8 +352,8 @@ function renderProjectLogo(id, mode, t) {
     </g>`;
   }
   if (id === 'chargedup') {
-    // RC-car battery mark from ChargeLab/assets/logo.svg (100x100 scaled into 32x32)
-    return `<g transform="translate(24, 49)">
+    const scale = size / 32;
+    return `<g transform="translate(${x}, ${y}) scale(${scale})">
       <rect width="32" height="32" rx="7" fill="#0b1118" stroke="${mode === 'dark' ? '#26303d' : '#cfd7df'}" stroke-width="1"/>
       <g transform="translate(4.1, 0.2) scale(0.28)">
         <rect x="20" y="30" width="60" height="45" rx="6" fill="url(#cu-logo-grad-${mode})"/>
@@ -387,8 +370,8 @@ function renderProjectLogo(id, mode, t) {
     </g>`;
   }
   if (id === 'lakeside') {
-    // Contour + shoreline mark from Agriculture Summit/favicon.svg (64x64 scaled 0.5 to 32x32)
-    return `<g transform="translate(24, 49) scale(0.5)">
+    const scale = size / 64;
+    return `<g transform="translate(${x}, ${y}) scale(${scale})">
       <rect x="2" y="2" width="60" height="60" rx="12" fill="#FFFFFF" stroke="${mode === 'dark' ? '#DFE4DF' : '#cbd5cd'}" stroke-width="3"/>
       <path d="M12 22 C24 18, 34 24, 44 20" fill="none" stroke="#1F5E3B" stroke-width="3.5" stroke-linecap="round"/>
       <path d="M12 33 C24 29, 34 35, 44 31" fill="none" stroke="#1F5E3B" stroke-width="3.5" stroke-linecap="round"/>
@@ -397,8 +380,8 @@ function renderProjectLogo(id, mode, t) {
     </g>`;
   }
   if (id === 'artifacts') {
-    // Grandfather clock mark from ID Artifacts Project/assets/favicon.svg (native 32x32)
-    return `<g transform="translate(24, 49)">
+    const scale = size / 32;
+    return `<g transform="translate(${x}, ${y}) scale(${scale})">
       <rect width="32" height="32" rx="7" fill="#0a0a0f" stroke="${t.border}" stroke-width="${mode === 'dark' ? '1' : '0'}"/>
       <rect x="2.5" y="2.5" width="27" height="27" rx="5" fill="none" stroke="#c9a84c" stroke-opacity="0.55" stroke-width="1.2"/>
       <circle cx="16" cy="16" r="8.2" fill="none" stroke="#c9a84c" stroke-width="1.4"/>
@@ -407,8 +390,8 @@ function renderProjectLogo(id, mode, t) {
       <circle cx="16" cy="16" r="1.3" fill="#c9a84c"/>
     </g>`;
   }
-  // cyberctf: matching custom emblem (flag pennant + keyhole)
-  return `<g transform="translate(24, 49)">
+  const scale = size / 32;
+  return `<g transform="translate(${x}, ${y}) scale(${scale})">
     <rect width="32" height="32" rx="7" fill="#0b1118" stroke="#22d3ee" stroke-opacity="0.45" stroke-width="1"/>
     <line x1="10" y1="7.5" x2="10" y2="24.5" stroke="#e6edf3" stroke-width="1.9" stroke-linecap="round"/>
     <path d="M10.5 8.5 L23.5 11.8 L10.5 16.5 Z" fill="#22d3ee" opacity="0.92"/>
@@ -419,29 +402,9 @@ function renderProjectLogo(id, mode, t) {
 }
 
 function buildGetPointrCard(mode, t) {
-  const w = 880;
-  const h = 204;
+  const w = 440;
+  const h = 256;
   const pColor = t.projects.getpointr;
-
-  const defs = `
-    <clipPath id="gp-stage-clip">
-      <rect x="606" y="20" width="248" height="164" rx="10"/>
-    </clipPath>
-    <radialGradient id="gp-glow-${mode}" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="${pColor}" stop-opacity="0.22"/>
-      <stop offset="100%" stop-color="${pColor}" stop-opacity="0"/>
-    </radialGradient>
-  `;
-
-  const pills = renderPillRow(28, 159, ['TypeScript', 'Next.js', 'Tailwind', 'Supabase', 'PWA', 'Vercel'], {
-    bg: t.chipBg,
-    border: t.border,
-    color: t.textSecondary,
-    fontSize: 9.8,
-    padX: 6.5,
-    height: 21,
-    gap: 5,
-  });
 
   const livePill = renderPill(134, 21, 'LIVE DEMO', {
     bg: t.accentSoft,
@@ -449,7 +412,7 @@ function buildGetPointrCard(mode, t) {
     color: pColor,
     fontSize: 9.8,
     padX: 7,
-    height: 19,
+    height: 20,
   });
 
   const pwaPill = renderPill(134 + livePill.width + 6, 21, 'PWA', {
@@ -458,148 +421,187 @@ function buildGetPointrCard(mode, t) {
     color: t.textSecondary,
     fontSize: 9.8,
     padX: 7,
-    height: 19,
+    height: 20,
+  });
+
+  const pills = renderPillRow(26, 176, ['TypeScript', 'Next.js', 'Tailwind', 'Supabase', 'Vercel'], {
+    bg: t.chipBg,
+    border: t.border,
+    color: t.textSecondary,
+    fontSize: 10.6,
+    padX: 7.5,
+    height: 22,
+    gap: 5.5,
   });
 
   const body = `
-  <rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="12" fill="${t.surface}" stroke="${t.border}" stroke-width="1"/>
-  <rect x="0.5" y="18" width="3" height="${h - 36}" rx="1.5" fill="${pColor}"/>
+  <rect x="3" y="4" width="434" height="248" rx="12" fill="${t.surface}" stroke="${t.border}" stroke-width="1"/>
+  <rect x="22" y="4" width="52" height="3" rx="1.5" fill="${pColor}"/>
 
-  <!-- Left Content Column -->
-  <text x="28" y="34" class="mono" font-size="10.2" font-weight="600" letter-spacing="0.7" fill="${t.textMuted}">01 / FLAGSHIP</text>
+  <text x="26" y="34.5" class="mono" font-size="10.4" font-weight="600" letter-spacing="0.7" fill="${t.textMuted}">01 / FLAGSHIP</text>
   ${livePill.svg}
   ${pwaPill.svg}
 
-  ${renderProjectLogo('getpointr', mode, t)}
-  <text x="80" y="69" class="sans" font-size="23" font-weight="700" letter-spacing="-0.4" fill="${t.textPrimary}">GetPointr</text>
-  <text x="80" y="87" class="sans" font-size="13" font-weight="600" fill="${pColor}">Point the way. Never take over.</text>
-  <text x="28" y="114" class="sans" font-size="12.5" fill="${t.textSecondary}">Cross-device guidance prototype where helpers place live visual pointers</text>
-  <text x="28" y="133" class="sans" font-size="12.5" fill="${t.textSecondary}">while sensitive areas stay blurred and the owner keeps 100% control.</text>
+  ${renderProjectLogo('getpointr', mode, t, 26, 54, 40)}
+  <text x="78" y="74" class="sans" font-size="22.5" font-weight="700" letter-spacing="-0.4" fill="${t.textPrimary}">GetPointr</text>
+  <text x="78" y="92.5" class="sans" font-size="13" font-weight="600" fill="${pColor}">Point the way. Never take over.</text>
+
+  <text x="26" y="121" class="sans" font-size="13.4" fill="${t.textSecondary}">Cross-device guidance prototype where helpers</text>
+  <text x="26" y="139.5" class="sans" font-size="13.4" fill="${t.textSecondary}">place live pointers while sensitive areas stay</text>
+  <text x="26" y="158" class="sans" font-size="13.4" fill="${t.textSecondary}">blurred and the owner keeps 100% control.</text>
 
   ${pills}
-  <text x="588" y="173" text-anchor="end" class="mono" font-size="10.8" font-weight="600" fill="${pColor}">getpointr.vercel.app -&gt;</text>
-
-  <!-- Right Mini Device Stage -->
-  <rect x="606" y="20" width="248" height="164" rx="10" fill="${t.surfaceAlt}" stroke="${t.border}" stroke-width="1"/>
-  <g clip-path="url(#gp-stage-clip)">
-    <circle cx="742" cy="108" r="78" fill="url(#gp-glow-${mode})"/>
-    <!-- Subtle helper viewport grid -->
-    <path d="M606 60 H854 M606 102 H854 M606 144 H854 M654 20 V184 M738 20 V184 M814 20 V184" stroke="${t.borderSubtle}" stroke-width="1"/>
-    <!-- Status tag in stage (clear of phone frame) -->
-    <rect x="615" y="30" width="76" height="18" rx="4" fill="${t.surface}" stroke="${t.border}" stroke-width="1"/>
-    <circle cx="624" cy="39" r="2.4" fill="${pColor}"/>
-    <text x="631" y="42.2" class="mono" font-size="8" fill="${t.textSecondary}">PRIVACY ON</text>
-
-    <!-- Phone frame -->
-    <g transform="translate(700, 34)">
-      <rect x="0" y="0" width="82" height="142" rx="13" fill="${t.canvas}" stroke="${t.border}" stroke-width="1.5"/>
-      <rect x="28" y="6" width="26" height="4" rx="2" fill="${t.border}"/>
-      <!-- Mock top card (blurred sensitive row) -->
-      <rect x="9" y="19" width="64" height="28" rx="5" fill="${t.surfaceAlt}" stroke="${t.borderSubtle}" stroke-width="1"/>
-      <rect x="15" y="26" width="28" height="5" rx="2.5" fill="${t.textMuted}" opacity="0.35"/>
-      <rect x="15" y="35" width="44" height="5" rx="2.5" fill="${t.textMuted}" opacity="0.22"/>
-      <!-- Blurred sensitive block -->
-      <rect x="9" y="54" width="64" height="22" rx="5" fill="${t.chipBg}"/>
-      <rect x="15" y="62.5" width="38" height="5" rx="2.5" fill="${t.textMuted}" opacity="0.28"/>
-      <circle cx="61" cy="65" r="3" fill="${t.textMuted}" opacity="0.4"/>
-      <!-- Highlighted interactive button targeted by pointer -->
-      <rect x="9" y="86" width="64" height="22" rx="6" fill="${t.accentSoft}" stroke="${pColor}" stroke-width="1.2"/>
-      <rect x="21" y="94.5" width="40" height="5" rx="2.5" fill="${pColor}" opacity="0.85"/>
-      <!-- Bottom mock bar -->
-      <rect x="9" y="116" width="29" height="15" rx="4" fill="${t.surfaceAlt}"/>
-      <rect x="44" y="116" width="29" height="15" rx="4" fill="${t.surfaceAlt}"/>
-      <!-- Animated pointer ring -->
-      <circle cx="52" cy="97" r="9" fill="none" stroke="${pColor}" stroke-width="1.8" class="ring-pulse"/>
-      <circle cx="52" cy="97" r="4" fill="none" stroke="${pColor}" stroke-width="1.6"/>
-      <circle cx="52" cy="97" r="1.8" fill="${pColor}"/>
-    </g>
-
-    <!-- Helper cursor arrow -->
-    <g class="cursor-float" transform="translate(762, 134)">
-      <path d="M0 0 L0 19 L5 14.5 L8.8 21.5 L11.5 20 L7.7 13 L14 13 Z" fill="${pColor}" stroke="${t.canvas}" stroke-width="1.2" stroke-linejoin="round"/>
-    </g>
-    <!-- Quick caption chip -->
-    <rect x="789" y="54" width="56" height="19" rx="5" fill="${t.surface}" stroke="${t.border}" stroke-width="1"/>
-    <text x="817" y="67" text-anchor="middle" class="mono" font-size="8.2" fill="${t.textSecondary}">Tap here</text>
-  </g>
+  <line x1="26" y1="213.5" x2="414" y2="213.5" stroke="${t.borderSubtle}" stroke-width="1"/>
+  <text x="26" y="235" class="mono" font-size="12" font-weight="600" fill="${pColor}">getpointr.vercel.app -&gt;</text>
+  <text x="414" y="235" text-anchor="end" class="mono" font-size="11" fill="${t.textMuted}">flagship pwa</text>
   `;
 
-  return wrapSvg(w, h, 'GetPointr flagship project card', mode, defs, body);
+  return wrapSvg(w, h, 'GetPointr flagship project card', mode, '', body);
+}
+
+function buildGetPointrStage(mode, t) {
+  const w = 440;
+  const h = 256;
+  const pColor = t.projects.getpointr;
+  const defs = `
+    <clipPath id="gps-clip-${mode}">
+      <rect x="3" y="4" width="434" height="248" rx="12"/>
+    </clipPath>
+    <clipPath id="gps-stage-${mode}">
+      <rect x="4" y="40" width="432" height="211"/>
+    </clipPath>
+    <radialGradient id="gps-glow-${mode}" cx="50%" cy="52%" r="48%">
+      <stop offset="0%" stop-color="${pColor}" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="${pColor}" stop-opacity="0"/>
+    </radialGradient>
+  `;
+  const body = `
+  <rect x="3" y="4" width="434" height="248" rx="12" fill="${t.surfaceAlt}" stroke="${t.border}" stroke-width="1"/>
+  <g clip-path="url(#gps-clip-${mode})">
+    <rect x="3" y="4" width="434" height="36" fill="${t.surface}"/>
+    <line x1="3" y1="40.5" x2="437" y2="40.5" stroke="${t.border}" stroke-width="1"/>
+    <text x="22" y="26" class="mono" font-size="10.2" letter-spacing="0.6" fill="${t.textMuted}">PREVIEW // LIVE POINTER + PRIVACY SHIELD</text>
+    <circle cx="412" cy="22" r="3.6" fill="${pColor}" class="pulse-dot"/>
+
+    <g clip-path="url(#gps-stage-${mode})">
+      <circle cx="220" cy="148" r="118" fill="url(#gps-glow-${mode})"/>
+      <path d="M4 86 H436 M4 146 H436 M4 206 H436 M88 40 V252 M220 40 V252 M352 40 V252" stroke="${t.borderSubtle}" stroke-width="1"/>
+
+      <!-- Left status badge (clear of phone frame) -->
+      <rect x="28" y="76" width="102" height="26" rx="6" fill="${t.surface}" stroke="${t.border}" stroke-width="1"/>
+      <circle cx="42" cy="89" r="3" fill="${pColor}"/>
+      <text x="52" y="92.8" class="mono" font-size="9.8" fill="${t.textSecondary}">PRIVACY ON</text>
+
+      <!-- Phone mockup -->
+      <g transform="translate(168, 54)">
+        <rect x="0" y="0" width="104" height="184" rx="15" fill="${t.canvas}" stroke="${t.border}" stroke-width="1.8"/>
+        <rect x="36" y="8" width="32" height="5" rx="2.5" fill="${t.border}"/>
+        <!-- Mock blurred card -->
+        <rect x="11" y="24" width="82" height="36" rx="6" fill="${t.surfaceAlt}" stroke="${t.borderSubtle}" stroke-width="1"/>
+        <rect x="19" y="33" width="36" height="6" rx="3" fill="${t.textMuted}" opacity="0.35"/>
+        <rect x="19" y="44" width="56" height="6" rx="3" fill="${t.textMuted}" opacity="0.22"/>
+        <!-- Blurred sensitive block -->
+        <rect x="11" y="69" width="82" height="28" rx="6" fill="${t.chipBg}"/>
+        <rect x="19" y="80" width="48" height="6" rx="3" fill="${t.textMuted}" opacity="0.28"/>
+        <circle cx="78" cy="83" r="4" fill="${t.textMuted}" opacity="0.4"/>
+        <!-- Highlighted target button -->
+        <rect x="11" y="110" width="82" height="28" rx="7" fill="${t.accentSoft}" stroke="${pColor}" stroke-width="1.4"/>
+        <rect x="25" y="121" width="54" height="6" rx="3" fill="${pColor}" opacity="0.88"/>
+        <!-- Bottom mock blocks -->
+        <rect x="11" y="150" width="37" height="20" rx="5" fill="${t.surfaceAlt}"/>
+        <rect x="56" y="150" width="37" height="20" rx="5" fill="${t.surfaceAlt}"/>
+        <!-- Animated pointer ring -->
+        <circle cx="66" cy="124" r="12" fill="none" stroke="${pColor}" stroke-width="2" class="ring-pulse"/>
+        <circle cx="66" cy="124" r="5" fill="none" stroke="${pColor}" stroke-width="1.8"/>
+        <circle cx="66" cy="124" r="2.2" fill="${pColor}"/>
+      </g>
+
+      <!-- Animated helper cursor -->
+      <g class="cursor-float" transform="translate(248, 186)">
+        <path d="M0 0 L0 23 L6 17.5 L10.5 26 L13.8 24.2 L9.2 15.8 L17 15.8 Z" fill="${pColor}" stroke="${t.canvas}" stroke-width="1.4" stroke-linejoin="round"/>
+      </g>
+
+      <!-- Right quick caption badge (clear of phone frame) -->
+      <rect x="308" y="136" width="96" height="26" rx="6" fill="${t.surface}" stroke="${t.border}" stroke-width="1"/>
+      <text x="356" y="152.8" text-anchor="middle" class="mono" font-size="10" fill="${t.textSecondary}">Tap here</text>
+
+      <!-- Connector line from Tap here to phone edge -->
+      <line x1="276" y1="149" x2="308" y2="149" stroke="${pColor}" stroke-width="1" stroke-dasharray="3 3" opacity="0.6"/>
+    </g>
+  </g>
+  `;
+  return wrapSvg(w, h, 'GetPointr interactive phone pointer preview', mode, defs, body);
 }
 
 function renderCornerMotif(id, color, t) {
   if (id === 'chargedup') {
-    // Oscilloscope sine wave + minimal battery terminal schematic
-    return `<g transform="translate(324, 46)">
-      <rect width="84" height="42" rx="7" fill="${t.surfaceAlt}" stroke="${t.borderSubtle}" stroke-width="1"/>
-      <line x1="8" y1="21" x2="76" y2="21" stroke="${t.border}" stroke-width="0.9" stroke-dasharray="2 3"/>
-      <path d="M8 21 C15 8, 22 8, 29 21 C36 34, 43 34, 50 21 C57 8, 64 8, 71 21" fill="none" stroke="${color}" stroke-width="1.7" stroke-linecap="round"/>
-      <circle cx="71" cy="21" r="2.2" fill="${color}"/>
+    return `<g transform="translate(326, 50)">
+      <rect width="88" height="44" rx="7" fill="${t.surfaceAlt}" stroke="${t.borderSubtle}" stroke-width="1"/>
+      <line x1="8" y1="22" x2="80" y2="22" stroke="${t.border}" stroke-width="0.9" stroke-dasharray="2 3"/>
+      <path d="M9 22 C16 8, 24 8, 31 22 C38 36, 46 36, 53 22 C60 8, 68 8, 75 22" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="75" cy="22" r="2.4" fill="${color}"/>
     </g>`;
   }
   if (id === 'lakeside') {
-    // Layered topographic contour arcs
-    return `<g transform="translate(324, 46)">
-      <rect width="84" height="42" rx="7" fill="${t.surfaceAlt}" stroke="${t.borderSubtle}" stroke-width="1"/>
-      <path d="M8 34 Q28 18 46 24 T78 10" fill="none" stroke="${color}" stroke-width="1.4" opacity="0.45"/>
-      <path d="M8 26 Q30 12 49 18 T78 6" fill="none" stroke="${color}" stroke-width="1.5" opacity="0.72"/>
-      <path d="M12 39 Q34 26 54 31 T78 20" fill="none" stroke="${color}" stroke-width="1.6"/>
-      <circle cx="52" cy="18" r="2.2" fill="${color}"/>
+    return `<g transform="translate(326, 50)">
+      <rect width="88" height="44" rx="7" fill="${t.surfaceAlt}" stroke="${t.borderSubtle}" stroke-width="1"/>
+      <path d="M9 35 Q30 19 48 25 T81 11" fill="none" stroke="${color}" stroke-width="1.4" opacity="0.45"/>
+      <path d="M9 27 Q31 12 51 19 T81 7" fill="none" stroke="${color}" stroke-width="1.6" opacity="0.74"/>
+      <path d="M13 40 Q35 27 56 32 T81 21" fill="none" stroke="${color}" stroke-width="1.7"/>
+      <circle cx="54" cy="19" r="2.3" fill="${color}"/>
     </g>`;
   }
   if (id === 'artifacts') {
-    // Minimal timeline ruler with 5 era nodes
-    return `<g transform="translate(324, 46)">
-      <rect width="84" height="42" rx="7" fill="${t.surfaceAlt}" stroke="${t.borderSubtle}" stroke-width="1"/>
-      <line x1="12" y1="22" x2="72" y2="22" stroke="${t.border}" stroke-width="1.2"/>
-      <circle cx="16" cy="20" r="2.6" fill="${color}" opacity="0.55"/>
-      <circle cx="29" cy="20" r="2.6" fill="${color}" opacity="0.7"/>
-      <circle cx="42" cy="20" r="3.2" fill="${color}"/>
-      <circle cx="55" cy="20" r="2.6" fill="${color}" opacity="0.7"/>
-      <circle cx="68" cy="20" r="2.6" fill="${color}" opacity="0.55"/>
-      <text x="18" y="33" text-anchor="middle" class="mono" font-size="6.4" fill="${t.textMuted}">1600</text>
-      <text x="66" y="33" text-anchor="middle" class="mono" font-size="6.4" fill="${t.textMuted}">2003</text>
+    return `<g transform="translate(326, 50)">
+      <rect width="88" height="44" rx="7" fill="${t.surfaceAlt}" stroke="${t.borderSubtle}" stroke-width="1"/>
+      <line x1="12" y1="20" x2="76" y2="20" stroke="${t.border}" stroke-width="1.2"/>
+      <circle cx="16" cy="20" r="2.7" fill="${color}" opacity="0.55"/>
+      <circle cx="30" cy="20" r="2.7" fill="${color}" opacity="0.7"/>
+      <circle cx="44" cy="20" r="3.4" fill="${color}"/>
+      <circle cx="58" cy="20" r="2.7" fill="${color}" opacity="0.7"/>
+      <circle cx="72" cy="20" r="2.7" fill="${color}" opacity="0.55"/>
+      <text x="19" y="34" text-anchor="middle" class="mono" font-size="6.8" fill="${t.textMuted}">1600</text>
+      <text x="69" y="34" text-anchor="middle" class="mono" font-size="6.8" fill="${t.textMuted}">2003</text>
     </g>`;
   }
-  // cyberctf: terminal hex-block / keylock schematic
-  return `<g transform="translate(324, 46)">
-    <rect width="84" height="42" rx="7" fill="${t.surfaceAlt}" stroke="${t.borderSubtle}" stroke-width="1"/>
-    <text x="10" y="18" class="mono" font-size="8.2" fill="${t.textMuted}">0x4F 0x4B</text>
-    <text x="10" y="30" class="mono" font-size="8.2" fill="${color}">flag{...}</text>
-    <rect x="61" y="18" width="13" height="10" rx="2" fill="none" stroke="${color}" stroke-width="1.3"/>
-    <path d="M64 18 V14.5 A3.5 3.5 0 0 1 71 14.5 V18" fill="none" stroke="${color}" stroke-width="1.3"/>
+  return `<g transform="translate(326, 50)">
+    <rect width="88" height="44" rx="7" fill="${t.surfaceAlt}" stroke="${t.borderSubtle}" stroke-width="1"/>
+    <text x="11" y="19" class="mono" font-size="8.6" fill="${t.textMuted}">0x4F 0x4B</text>
+    <text x="11" y="32" class="mono" font-size="8.6" fill="${color}">flag{...}</text>
+    <rect x="64" y="19" width="13.5" height="10.5" rx="2" fill="none" stroke="${color}" stroke-width="1.3"/>
+    <path d="M67.2 19 V15.3 A3.6 3.6 0 0 1 74.4 15.3 V19" fill="none" stroke="${color}" stroke-width="1.3"/>
   </g>`;
 }
 
-function buildHalfProjectCard(mode, t, project) {
-  const w = 432;
-  const h = 214;
+function buildProjectCard(mode, t, project) {
+  const w = 440;
+  const h = 256;
   const pColor = t.projects[project.id];
 
-  const statusWidth = estimateMonoWidth(project.status, 9.5) + 14;
-  const statusBadge = renderPill(w - 24 - statusWidth, 16, project.status, {
+  const statusWidth = estimateMonoWidth(project.status, 9.8) + 14;
+  const statusBadge = renderPill(414 - statusWidth, 20, project.status, {
     bg: project.status === 'LIVE' ? t.accentSoft : t.chipBg,
     border: project.status === 'LIVE' ? t.accentBorder : t.border,
     color: project.status === 'LIVE' ? pColor : t.textSecondary,
-    fontSize: 9.5,
+    fontSize: 9.8,
     padX: 7,
-    height: 19,
+    height: 20,
   });
 
-  const pills = renderPillRow(24, 146, project.stack, {
+  const pills = renderPillRow(26, 176, project.stack, {
     bg: t.chipBg,
     border: t.border,
     color: t.textSecondary,
-    fontSize: 10,
+    fontSize: 10.6,
     padX: 7.5,
-    height: 20,
+    height: 22,
     gap: 5.5,
   });
 
   const descSvg = project.lines
     .map(
       (line, idx) =>
-        `<text x="24" y="${100 + idx * 16.5}" class="sans" font-size="12.2" fill="${t.textSecondary}">${esc(line)}</text>`
+        `<text x="26" y="${121 + idx * 18.5}" class="sans" font-size="13.4" fill="${t.textSecondary}">${esc(line)}</text>`
     )
     .join('\n');
 
@@ -615,28 +617,28 @@ function buildHalfProjectCard(mode, t, project) {
     ? project.titleLines
         .map(
           (line, idx) =>
-            `<text x="66" y="${62 + idx * 17}" class="sans" font-size="${project.titleSize ?? 14.5}" font-weight="700" letter-spacing="-0.2" fill="${t.textPrimary}">${esc(line)}</text>`
+            `<text x="74" y="${69 + idx * 18}" class="sans" font-size="${project.titleSize ?? 16}" font-weight="700" letter-spacing="-0.25" fill="${t.textPrimary}">${esc(line)}</text>`
         )
         .join('\n')
-    : `<text x="66" y="71" class="sans" font-size="${project.titleSize ?? 19}" font-weight="700" letter-spacing="-0.3" fill="${t.textPrimary}">${esc(project.title)}</text>`;
+    : `<text x="74" y="79" class="sans" font-size="${project.titleSize ?? 20.5}" font-weight="700" letter-spacing="-0.3" fill="${t.textPrimary}">${esc(project.title)}</text>`;
 
   const body = `
-  <rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="12" fill="${t.surface}" stroke="${t.border}" stroke-width="1"/>
-  <rect x="18" y="0.5" width="44" height="2.5" rx="1.25" fill="${pColor}"/>
+  <rect x="3" y="4" width="434" height="248" rx="12" fill="${t.surface}" stroke="${t.border}" stroke-width="1"/>
+  <rect x="22" y="4" width="48" height="3" rx="1.5" fill="${pColor}"/>
 
-  <text x="24" y="30" class="mono" font-size="10" font-weight="600" letter-spacing="0.7" fill="${t.textMuted}">${esc(project.eyebrow)}</text>
+  <text x="26" y="34" class="mono" font-size="10.4" font-weight="600" letter-spacing="0.7" fill="${t.textMuted}">${esc(project.eyebrow)}</text>
   ${statusBadge.svg}
 
-  ${renderProjectLogo(project.id, mode, t)}
+  ${renderProjectLogo(project.id, mode, t, 26, 54, 36)}
   ${titleSvg}
   ${renderCornerMotif(project.id, pColor, t)}
 
   ${descSvg}
   ${pills}
 
-  <line x1="24" y1="179.5" x2="${w - 24}" y2="179.5" stroke="${t.borderSubtle}" stroke-width="1"/>
-  <text x="24" y="199" class="mono" font-size="10.8" font-weight="500" fill="${pColor}">${esc(project.urlLabel)} -&gt;</text>
-  <text x="${w - 24}" y="199" text-anchor="end" class="mono" font-size="10.2" fill="${t.textMuted}">${esc(project.metaRight)}</text>
+  <line x1="26" y1="213.5" x2="414" y2="213.5" stroke="${t.borderSubtle}" stroke-width="1"/>
+  <text x="26" y="235" class="mono" font-size="12" font-weight="500" fill="${pColor}">${esc(project.urlLabel)} -&gt;</text>
+  <text x="414" y="235" text-anchor="end" class="mono" font-size="11" fill="${t.textMuted}">${esc(project.metaRight)}</text>
   `;
 
   return wrapSvg(w, h, `${project.title} project card`, mode, defs, body);
@@ -676,73 +678,60 @@ function techIcon(id, t) {
         <circle cx="11.6" cy="6.6" r="1" fill="#ffffff"/>
         <circle cx="16.4" cy="21.4" r="1" fill="#14171a"/>`;
     default:
-      // Vercel triangle
       return `<path d="M14 4.8 L24.5 22.5 H3.5 Z" fill="${c.vercel}"/>`;
   }
 }
 
-function buildStack(mode, t) {
-  const w = 880;
-  const h = 218;
-  const items = [
-    { id: 'ts', name: 'TypeScript', role: 'language' },
-    { id: 'next', name: 'Next.js', role: 'framework' },
-    { id: 'react', name: 'React', role: 'ui library' },
-    { id: 'tailwind', name: 'Tailwind CSS', role: 'styling' },
-    { id: 'supabase', name: 'Supabase', role: 'realtime / db' },
-    { id: 'js', name: 'JavaScript', role: 'language' },
-    { id: 'html', name: 'HTML5', role: 'markup' },
-    { id: 'css', name: 'CSS3', role: 'styles' },
-    { id: 'python', name: 'Python', role: 'scripting' },
-    { id: 'vercel', name: 'Vercel', role: 'deployment' },
-  ];
-
-  const tileW = 156;
-  const tileH = 64;
-  const gapX = 12;
-  const gapY = 12;
-  const startX = 26;
-  const startY = 60;
-
-  const tiles = items
-    .map((item, idx) => {
-      const col = idx % 5;
-      const row = Math.floor(idx / 5);
-      const tx = startX + col * (tileW + gapX);
-      const ty = startY + row * (tileH + gapY);
-      return `<g transform="translate(${tx}, ${ty})">
-        <rect x="0.5" y="0.5" width="${tileW - 1}" height="${tileH - 1}" rx="8" fill="${t.surfaceAlt}" stroke="${t.borderSubtle}" stroke-width="1"/>
-        <g transform="translate(13, 18)">${techIcon(item.id, t)}</g>
-        <text x="50" y="29.5" class="sans" font-size="12.5" font-weight="600" fill="${t.textPrimary}">${esc(item.name)}</text>
-        <text x="50" y="45" class="mono" font-size="9.8" fill="${t.textMuted}">${esc(item.role)}</text>
-      </g>`;
-    })
-    .join('\n');
-
+function buildTechTile(mode, t, item) {
+  const w = 176;
+  const h = 76;
   const body = `
-  <rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="12" fill="${t.surface}" stroke="${t.border}" stroke-width="1"/>
-  <text x="26" y="30" class="mono" font-size="10.5" font-weight="600" letter-spacing="0.8" fill="${t.textMuted}">TOOLS &amp; STACK</text>
-  <text x="${w - 26}" y="30" text-anchor="end" class="mono" font-size="10.2" fill="${t.textMuted}">used across public repos</text>
-  <line x1="26" y1="43.5" x2="${w - 26}" y2="43.5" stroke="${t.borderSubtle}" stroke-width="1"/>
-  ${tiles}
+  <rect x="2" y="3" width="172" height="70" rx="10" fill="${t.surface}" stroke="${t.border}" stroke-width="1"/>
+  <g transform="translate(13, 22.5) scale(1.1)">${techIcon(item.id, t)}</g>
+  <text x="54" y="35" class="sans" font-size="14" font-weight="600" fill="${t.textPrimary}">${esc(item.name)}</text>
+  <text x="54" y="52" class="mono" font-size="10.8" fill="${t.textMuted}">${esc(item.role)}</text>
   `;
-
-  return wrapSvg(w, h, 'Tools and tech stack grid', mode, '', body);
+  return wrapSvg(w, h, `${item.name} (${item.role})`, mode, '', body);
 }
 
 function buildFooter(mode, t) {
-  const w = 880;
+  const w = 440;
   const h = 56;
   const body = `
-  <rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="10" fill="${t.surface}" stroke="${t.border}" stroke-width="1"/>
-  <text x="24" y="32.5" class="mono" font-size="12" fill="${t.textSecondary}"><tspan fill="${t.accent}">$</tspan> echo &quot;thanks for stopping by&quot;</text>
-  <g transform="translate(${w - 114}, 23)">
-    <circle cx="4" cy="5.5" r="3.2" fill="${t.accent}" class="pulse-dot"/>
-    <text x="14" y="9.5" class="mono" font-size="11.5" font-weight="600" fill="${t.textPrimary}">S3cretCode</text>
+  <rect x="3" y="4" width="434" height="48" rx="10" fill="${t.surface}" stroke="${t.border}" stroke-width="1"/>
+  <text x="22" y="32.5" class="mono" font-size="12.5" fill="${t.textSecondary}"><tspan fill="${t.accent}">$</tspan> echo &quot;thanks for stopping by&quot;</text>
+  <g transform="translate(324, 22)">
+    <circle cx="4.5" cy="6" r="3.4" fill="${t.accent}" class="pulse-dot"/>
+    <text x="15" y="10.2" class="mono" font-size="12.5" font-weight="600" fill="${t.textPrimary}">S3cretCode</text>
   </g>
   `;
   return wrapSvg(w, h, 'S3cretCode profile footer', mode, '', body);
 }
+
+const aboutCards = [
+  {
+    key: 'about-build',
+    label: '01 / HOW I BUILD',
+    colorKey: 'accent',
+    lines: [
+      'Start with a real problem or class topic, then',
+      'build something you can open and click through',
+      'in a browser. TypeScript and Next.js for live',
+      'sync, plain HTML/CSS/JS when static is faster.',
+    ],
+  },
+  {
+    key: 'about-now',
+    label: '02 / WORKING ON',
+    colorKey: 'secondary',
+    lines: [
+      'Refining GetPointr (remote phone guidance',
+      'without remote control) and polishing smaller',
+      'interactive science, history, and security',
+      'projects built for the web.',
+    ],
+  },
+];
 
 const halfProjects = [
   {
@@ -750,7 +739,7 @@ const halfProjects = [
     eyebrow: '02 / SCIENCE SIMULATOR',
     status: 'LIVE',
     title: 'ChargedUP',
-    titleSize: 19.5,
+    titleSize: 20.5,
     lines: [
       'Interactive look at the battery chemistry',
       '(AA alkaline and NiMH) and DC motor physics',
@@ -765,7 +754,7 @@ const halfProjects = [
     eyebrow: '03 / INTERACTIVE MAP',
     status: 'LIVE',
     title: 'Lakeside Farm',
-    titleSize: 19.5,
+    titleSize: 20.5,
     lines: [
       '240 ha environmental farm plan pairing russet',
       'potatoes and hardneck garlic with runoff',
@@ -781,7 +770,7 @@ const halfProjects = [
     status: 'LIVE',
     title: '400 Years of Canadian Tech',
     titleLines: ['400 Years of', 'Canadian Tech'],
-    titleSize: 14.5,
+    titleSize: 16,
     lines: [
       '17-slide interactive exhibition tracing five',
       'artifacts across four centuries, with zero',
@@ -796,7 +785,7 @@ const halfProjects = [
     eyebrow: '05 / SECURITY PUZZLE',
     status: 'REPO',
     title: 'CyberCTF',
-    titleSize: 19.5,
+    titleSize: 20.5,
     lines: [
       'Capture the Flag web challenge built to',
       'explore source obfuscation, steganography,',
@@ -808,15 +797,33 @@ const halfProjects = [
   },
 ];
 
+const techItems = [
+  { id: 'ts', name: 'TypeScript', role: 'language' },
+  { id: 'next', name: 'Next.js', role: 'framework' },
+  { id: 'react', name: 'React', role: 'ui library' },
+  { id: 'tailwind', name: 'Tailwind CSS', role: 'styling' },
+  { id: 'supabase', name: 'Supabase', role: 'realtime / db' },
+  { id: 'js', name: 'JavaScript', role: 'language' },
+  { id: 'html', name: 'HTML5', role: 'markup' },
+  { id: 'css', name: 'CSS3', role: 'styles' },
+  { id: 'python', name: 'Python', role: 'scripting' },
+  { id: 'vercel', name: 'Vercel', role: 'deployment' },
+];
+
 const generated = [];
 for (const mode of ['dark', 'light']) {
   const t = tokens.themes[mode];
   const files = [
-    [`hero-${mode}.svg`, buildHero(mode, t)],
-    [`about-bento-${mode}.svg`, buildAboutBento(mode, t)],
+    [`hero-terminal-${mode}.svg`, buildHeroTerminal(mode, t)],
+    [`hero-lattice-${mode}.svg`, buildHeroLattice(mode, t)],
+    ...aboutCards.map((c) => [
+      `${c.key}-${mode}.svg`,
+      buildAboutCard(mode, t, { ...c, color: t[c.colorKey] }),
+    ]),
     [`project-getpointr-${mode}.svg`, buildGetPointrCard(mode, t)],
-    ...halfProjects.map((p) => [`project-${p.id}-${mode}.svg`, buildHalfProjectCard(mode, t, p)]),
-    [`stack-${mode}.svg`, buildStack(mode, t)],
+    [`project-getpointr-stage-${mode}.svg`, buildGetPointrStage(mode, t)],
+    ...halfProjects.map((p) => [`project-${p.id}-${mode}.svg`, buildProjectCard(mode, t, p)]),
+    ...techItems.map((item) => [`tech-${item.id}-${mode}.svg`, buildTechTile(mode, t, item)]),
     [`footer-${mode}.svg`, buildFooter(mode, t)],
   ];
   for (const [name, content] of files) {
@@ -825,4 +832,4 @@ for (const mode of ['dark', 'light']) {
   }
 }
 
-console.log(`Generated ${generated.length} SVG assets in ${assetsDir}`);
+console.log(`Generated ${generated.length} responsive SVG assets in ${assetsDir}`);

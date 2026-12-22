@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="176" height="76" viewBox="0 0 176 76" role="img" aria-label="React (ui library)">
+  <title>React (ui library)</title>
+  <defs>
+    <style>
+    .mono { font-family: 'SF Mono', ui-monospace, 'Cascadia Code', Menlo, Monaco, Consolas, monospace; }
+    .sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.92); }
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes signalDash {
+      from { stroke-dashoffset: 420; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes ringPulse {
+      0% { transform: scale(0.82); opacity: 0.9; }
+      70% { transform: scale(1.48); opacity: 0; }
+      100% { transform: scale(1.48); opacity: 0; }
+    }
+    @keyframes cursorFloat {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(-4px, -4px); }
+    }
+    @keyframes nodeGlow {
+      0%, 100% { opacity: 0.95; }
+      50% { opacity: 0.35; }
+    }
+    .blink { animation: blink 1.1s steps(1, end) infinite; }
+    .pulse-dot { animation: pulseDot 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .s1 { opacity: 0; animation: fadeSlideIn 0.45s ease-out 0.10s forwards; }
+    .s2 { opacity: 0; animation: fadeSlideIn 0.45s ease-out 0.35s forwards; }
+    .s3 { opacity: 0; animation: fadeSlideIn 0.45s ease-out 0.65s forwards; }
+    .s4 { opacity: 0; animation: fadeSlideIn 0.45s ease-out 0.95s forwards; }
+    .signal-flow { stroke-dasharray: 56 364; animation: signalDash 9s linear infinite; }
+    .signal-flow-slow { stroke-dasharray: 42 378; animation: signalDash 13s linear infinite; }
+    .ring-pulse { animation: ringPulse 2.3s cubic-bezier(0.2, 0.7, 0.2, 1) infinite; transform-box: fill-box; transform-origin: center; }
+    .cursor-float { animation: cursorFloat 3.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .node-a { animation: nodeGlow 3.2s ease-in-out infinite; }
+    .node-b { animation: nodeGlow 4.4s ease-in-out 0.9s infinite; }
+    .node-c { animation: nodeGlow 3.8s ease-in-out 1.7s infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .blink, .pulse-dot, .signal-flow, .signal-flow-slow, .ring-pulse, .cursor-float, .node-a, .node-b, .node-c {
+        animation: none !important;
+      }
+      .s1, .s2, .s3, .s4 {
+        opacity: 1 !important;
+        transform: none !important;
+        animation: none !important;
+      }
+    }
+    /* mode: light */
+  </style>
+    
+  </defs>
+  
+  <rect x="2" y="3" width="172" height="70" rx="10" fill="#fafaf9" stroke="#d8dee4" stroke-width="1"/>
+  <g transform="translate(13, 22.5) scale(1.1)"><circle cx="14" cy="14" r="2.2" fill="#0284c7"/>
+        <ellipse cx="14" cy="14" rx="11" ry="4.4" fill="none" stroke="#0284c7" stroke-width="1.4"/>
+        <ellipse cx="14" cy="14" rx="11" ry="4.4" fill="none" stroke="#0284c7" stroke-width="1.4" transform="rotate(60 14 14)"/>
+        <ellipse cx="14" cy="14" rx="11" ry="4.4" fill="none" stroke="#0284c7" stroke-width="1.4" transform="rotate(120 14 14)"/></g>
+  <text x="54" y="35" class="sans" font-size="14" font-weight="600" fill="#14171a">React</text>
+  <text x="54" y="52" class="mono" font-size="10.8" fill="#6e7781">ui library</text>
+  
+</svg>
