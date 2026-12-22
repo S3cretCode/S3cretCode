@@ -1,0 +1,6 @@
+.agents/
+preview.html
+pfp-ideas/
+scripts/generate-pfps.mjs
+.DS_Store
+node_modules/

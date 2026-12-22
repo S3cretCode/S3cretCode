@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="204" viewBox="0 0 880 204" role="img" aria-label="GetPointr flagship project card">
+  <title>GetPointr flagship project card</title>
+  <defs>
+    <style>
+    .mono { font-family: 'SF Mono', ui-monospace, 'Cascadia Code', Menlo, Monaco, Consolas, monospace; }
+    .sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.92); }
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes signalDash {
+      from { stroke-dashoffset: 420; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes ringPulse {
+      0% { transform: scale(0.82); opacity: 0.9; }
+      70% { transform: scale(1.48); opacity: 0; }
+      100% { transform: scale(1.48); opacity: 0; }
+    }
+    @keyframes cursorFloat {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(-4px, -4px); }
+    }
+    @keyframes nodeGlow {
+      0%, 100% { opacity: 0.95; }
+      50% { opacity: 0.35; }
+    }
+    .blink { animation: blink 1.1s steps(1, end) infinite; }
+    .pulse-dot { animation: pulseDot 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .s1 { opacity: 0; animation: fadeSlideIn 0.45s ease-out 0.10s forwards; }
+    .s2 { opacity: 0; animation: fadeSlideIn 0.45s ease-out 0.35s forwards; }
+    .s3 { opacity: 0; animation: fadeSlideIn 0.45s ease-out 0.65s forwards; }
+    .s4 { opacity: 0; animation: fadeSlideIn 0.45s ease-out 0.95s forwards; }
+    .signal-flow { stroke-dasharray: 56 364; animation: signalDash 9s linear infinite; }
+    .signal-flow-slow { stroke-dasharray: 42 378; animation: signalDash 13s linear infinite; }
+    .ring-pulse { animation: ringPulse 2.3s cubic-bezier(0.2, 0.7, 0.2, 1) infinite; transform-box: fill-box; transform-origin: center; }
+    .cursor-float { animation: cursorFloat 3.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .node-a { animation: nodeGlow 3.2s ease-in-out infinite; }
+    .node-b { animation: nodeGlow 4.4s ease-in-out 0.9s infinite; }
+    .node-c { animation: nodeGlow 3.8s ease-in-out 1.7s infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .blink, .pulse-dot, .signal-flow, .signal-flow-slow, .ring-pulse, .cursor-float, .node-a, .node-b, .node-c {
+        animation: none !important;
+      }
+      .s1, .s2, .s3, .s4 {
+        opacity: 1 !important;
+        transform: none !important;
+        animation: none !important;
+      }
+    }
+    /* mode: light */
+  </style>
+    
+    <clipPath id="gp-stage-clip">
+      <rect x="606" y="20" width="248" height="164" rx="10"/>
+    </clipPath>
+    <radialGradient id="gp-glow-light" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#059669" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#059669" stop-opacity="0"/>
+    </radialGradient>
+  
+  </defs>
+  
+  <rect x="0.5" y="0.5" width="879" height="203" rx="12" fill="#fafaf9" stroke="#d8dee4" stroke-width="1"/>
+  <rect x="0.5" y="18" width="3" height="168" rx="1.5" fill="#059669"/>
+
+  <!-- Left Content Column -->
+  <text x="28" y="34" class="mono" font-size="10.2" font-weight="600" letter-spacing="0.7" fill="#6e7781">01 / FLAGSHIP</text>
+  <g transform="translate(134, 21)">
+      <rect width="69" height="19" rx="6" fill="rgba(5, 150, 105, 0.10)" stroke="rgba(5, 150, 105, 0.28)" stroke-width="1"/>
+      <text x="34.5" y="13" text-anchor="middle" class="mono" font-size="9.8" font-weight="500" fill="#059669">LIVE DEMO</text>
+    </g>
+  <g transform="translate(209, 21)">
+      <rect width="33" height="19" rx="6" fill="#ededeb" stroke="#d8dee4" stroke-width="1"/>
+      <text x="16.5" y="13" text-anchor="middle" class="mono" font-size="9.8" font-weight="500" fill="#4b5563">PWA</text>
+    </g>
+
+  <g transform="translate(28, 49)">
+      <rect width="40" height="40" rx="10" fill="#232830"/>
+      <rect x="0.75" y="0.75" width="38.5" height="38.5" rx="9.25" stroke="#F6F5F0" stroke-opacity="0.16" stroke-width="1.5" fill="none"/>
+      <path d="M 23.8 30.8 A 11.5 11.5 0 1 1 30.8 23.6" fill="none" stroke="#78A3C8" stroke-width="3.6" stroke-linecap="round"/>
+      <circle cx="19.5" cy="19.5" r="4.2" fill="#F6F5F0"/>
+      <path d="M 23.4 23.4 L 31.8 26.5 L 28.4 28.0 L 31.3 30.9 L 29.5 32.7 L 26.6 29.8 L 25.1 33.2 Z" fill="#F6F5F0"/>
+    </g>
+  <text x="80" y="69" class="sans" font-size="23" font-weight="700" letter-spacing="-0.4" fill="#14171a">GetPointr</text>
+  <text x="80" y="87" class="sans" font-size="13" font-weight="600" fill="#059669">Point the way. Never take over.</text>
+  <text x="28" y="114" class="sans" font-size="12.5" fill="#4b5563">Cross-device guidance prototype where helpers place live visual pointers</text>
+  <text x="28" y="133" class="sans" font-size="12.5" fill="#4b5563">while sensitive areas stay blurred and the owner keeps 100% control.</text>
+
+  <g transform="translate(28, 159)">
+      <rect width="74" height="21" rx="6" fill="#ededeb" stroke="#d8dee4" stroke-width="1"/>
+      <text x="37" y="14" text-anchor="middle" class="mono" font-size="9.8" font-weight="500" fill="#4b5563">TypeScript</text>
+    </g>
+<g transform="translate(107, 159)">
+      <rect width="56" height="21" rx="6" fill="#ededeb" stroke="#d8dee4" stroke-width="1"/>
+      <text x="28" y="14" text-anchor="middle" class="mono" font-size="9.8" font-weight="500" fill="#4b5563">Next.js</text>
+    </g>
+<g transform="translate(168, 159)">
+      <rect width="62" height="21" rx="6" fill="#ededeb" stroke="#d8dee4" stroke-width="1"/>
+      <text x="31" y="14" text-anchor="middle" class="mono" font-size="9.8" font-weight="500" fill="#4b5563">Tailwind</text>
+    </g>
+<g transform="translate(235, 159)">
+      <rect width="62" height="21" rx="6" fill="#ededeb" stroke="#d8dee4" stroke-width="1"/>
+      <text x="31" y="14" text-anchor="middle" class="mono" font-size="9.8" font-weight="500" fill="#4b5563">Supabase</text>
+    </g>
+<g transform="translate(302, 159)">
+      <rect width="32" height="21" rx="6" fill="#ededeb" stroke="#d8dee4" stroke-width="1"/>
+      <text x="16" y="14" text-anchor="middle" class="mono" font-size="9.8" font-weight="500" fill="#4b5563">PWA</text>
+    </g>
+<g transform="translate(339, 159)">
+      <rect width="50" height="21" rx="6" fill="#ededeb" stroke="#d8dee4" stroke-width="1"/>
+      <text x="25" y="14" text-anchor="middle" class="mono" font-size="9.8" font-weight="500" fill="#4b5563">Vercel</text>
+    </g>
+  <text x="588" y="173" text-anchor="end" class="mono" font-size="10.8" font-weight="600" fill="#059669">getpointr.vercel.app -&gt;</text>
+
+  <!-- Right Mini Device Stage -->
+  <rect x="606" y="20" width="248" height="164" rx="10" fill="#f3f4f2" stroke="#d8dee4" stroke-width="1"/>
+  <g clip-path="url(#gp-stage-clip)">
+    <circle cx="742" cy="108" r="78" fill="url(#gp-glow-light)"/>
+    <!-- Subtle helper viewport grid -->
+    <path d="M606 60 H854 M606 102 H854 M606 144 H854 M654 20 V184 M738 20 V184 M814 20 V184" stroke="#e8ecee" stroke-width="1"/>
+    <!-- Status tag in stage (clear of phone frame) -->
+    <rect x="615" y="30" width="76" height="18" rx="4" fill="#fafaf9" stroke="#d8dee4" stroke-width="1"/>
+    <circle cx="624" cy="39" r="2.4" fill="#059669"/>
+    <text x="631" y="42.2" class="mono" font-size="8" fill="#4b5563">PRIVACY ON</text>
+
+    <!-- Phone frame -->
+    <g transform="translate(700, 34)">
+      <rect x="0" y="0" width="82" height="142" rx="13" fill="#ffffff" stroke="#d8dee4" stroke-width="1.5"/>
+      <rect x="28" y="6" width="26" height="4" rx="2" fill="#d8dee4"/>
+      <!-- Mock top card (blurred sensitive row) -->
+      <rect x="9" y="19" width="64" height="28" rx="5" fill="#f3f4f2" stroke="#e8ecee" stroke-width="1"/>
+      <rect x="15" y="26" width="28" height="5" rx="2.5" fill="#6e7781" opacity="0.35"/>
+      <rect x="15" y="35" width="44" height="5" rx="2.5" fill="#6e7781" opacity="0.22"/>
+      <!-- Blurred sensitive block -->
+      <rect x="9" y="54" width="64" height="22" rx="5" fill="#ededeb"/>
+      <rect x="15" y="62.5" width="38" height="5" rx="2.5" fill="#6e7781" opacity="0.28"/>
+      <circle cx="61" cy="65" r="3" fill="#6e7781" opacity="0.4"/>
+      <!-- Highlighted interactive button targeted by pointer -->
+      <rect x="9" y="86" width="64" height="22" rx="6" fill="rgba(5, 150, 105, 0.10)" stroke="#059669" stroke-width="1.2"/>
+      <rect x="21" y="94.5" width="40" height="5" rx="2.5" fill="#059669" opacity="0.85"/>
+      <!-- Bottom mock bar -->
+      <rect x="9" y="116" width="29" height="15" rx="4" fill="#f3f4f2"/>
+      <rect x="44" y="116" width="29" height="15" rx="4" fill="#f3f4f2"/>
+      <!-- Animated pointer ring -->
+      <circle cx="52" cy="97" r="9" fill="none" stroke="#059669" stroke-width="1.8" class="ring-pulse"/>
+      <circle cx="52" cy="97" r="4" fill="none" stroke="#059669" stroke-width="1.6"/>
+      <circle cx="52" cy="97" r="1.8" fill="#059669"/>
+    </g>
+
+    <!-- Helper cursor arrow -->
+    <g class="cursor-float" transform="translate(762, 134)">
+      <path d="M0 0 L0 19 L5 14.5 L8.8 21.5 L11.5 20 L7.7 13 L14 13 Z" fill="#059669" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round"/>
+    </g>
+    <!-- Quick caption chip -->
+    <rect x="789" y="54" width="56" height="19" rx="5" fill="#fafaf9" stroke="#d8dee4" stroke-width="1"/>
+    <text x="817" y="67" text-anchor="middle" class="mono" font-size="8.2" fill="#4b5563">Tap here</text>
+  </g>
+  
+</svg>
