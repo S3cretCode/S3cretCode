@@ -747,6 +747,18 @@ function buildTechTile(mode, t, item) {
   return wrapSvg(w, h, `${item.name} (${item.role})`, mode, '', body);
 }
 
+function buildDoomsdayTrigger(mode, t) {
+  const w = 220;
+  const h = 30;
+  const body = `
+  <rect x="1" y="1" width="218" height="28" rx="7" fill="${t.surface}" stroke="${t.accentBorder}" stroke-width="1"/>
+  <path d="M6 10 V6 H10 M210 6 H214 V10 M6 20 V24 H10 M210 24 H214 V20" fill="none" stroke="${t.accent}" stroke-width="1" stroke-opacity="0.55"/>
+  <circle cx="18" cy="15" r="2.6" fill="${t.accent}" class="pulse-dot"/>
+  <text x="115" y="18.6" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="${t.textPrimary}"><tspan fill="${t.accent}">$</tspan> inspect doomsday.cfg</text>
+  `;
+  return wrapSvg(w, h, '$ inspect doomsday.cfg', mode, '', body);
+}
+
 function buildDoomsdayCard(mode, t) {
   const w = 440;
   const h = 228;
@@ -1026,6 +1038,7 @@ for (const mode of ['dark', 'light']) {
     [`project-getpointr-stage-${mode}.svg`, buildGetPointrStage(mode, t)],
     ...halfProjects.map((p) => [`project-${p.id}-${mode}.svg`, buildProjectCard(mode, t, p)]),
     ...techItems.map((item) => [`tech-${item.id}-${mode}.svg`, buildTechTile(mode, t, item)]),
+    [`doomsday-trigger-${mode}.svg`, buildDoomsdayTrigger(mode, t)],
     [`doomsday-card-${mode}.svg`, buildDoomsdayCard(mode, t)],
     [`footer-${mode}.svg`, buildFooter(mode, t)],
   ];

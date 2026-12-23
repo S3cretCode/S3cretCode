@@ -151,7 +151,13 @@
 </p>
 
 <details align="center">
-  <summary><code>$ inspect doomsday.cfg</code></summary>
+  <summary>
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./assets/doomsday-trigger-dark.svg">
+      <source media="(prefers-color-scheme: light)" srcset="./assets/doomsday-trigger-light.svg">
+      <img alt="$ inspect doomsday.cfg" src="./assets/doomsday-trigger-light.svg" width="220">
+    </picture>
+  </summary>
   <br>
   <p align="center">
     <picture>
@@ -161,6 +167,8 @@
     </picture>
   </p>
 </details>
+
+<br>
 
 <p align="center">
   <picture>
