@@ -150,26 +150,6 @@
   This pixel-art bonsai is generated deterministically from my GitHub username and commit history using <a href="https://github.com/egorthinks/git-bonsai">git-bonsai</a>. A GitHub Action re-grows it every day so its trunk, branches, language colours, and seasonal leaves keep changing as I push new work.
 </p>
 
-<details align="center">
-  <summary>
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./assets/doomsday-trigger-dark.svg">
-      <source media="(prefers-color-scheme: light)" srcset="./assets/doomsday-trigger-light.svg">
-      <img alt="$ inspect doomsday.cfg" src="./assets/doomsday-trigger-light.svg" width="220">
-    </picture>
-  </summary>
-  <br>
-  <p align="center">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./assets/doomsday-card-dark.svg">
-      <source media="(prefers-color-scheme: light)" srcset="./assets/doomsday-card-light.svg">
-      <img alt="Doomsday protocol CAD wireframe card" src="./assets/doomsday-card-light.svg" width="404">
-    </picture>
-  </p>
-</details>
-
-<br>
-
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/footer-dark.svg">

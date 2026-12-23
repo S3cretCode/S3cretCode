@@ -41,12 +41,6 @@
       from { transform: rotate(360deg); }
       to { transform: rotate(0deg); }
     }
-    @keyframes doomScan {
-      0% { transform: translateY(-20px); opacity: 0; }
-      12% { opacity: 0.78; }
-      88% { opacity: 0.78; }
-      100% { transform: translateY(240px); opacity: 0; }
-    }
     @keyframes footerScan {
       0% { transform: translateX(-80px); opacity: 0; }
       15% { opacity: 0.65; }
@@ -68,13 +62,12 @@
     .node-c { animation: nodeGlow 3.8s ease-in-out 1.7s infinite; }
     .arc-cw { animation: arcSpinCW 20s linear infinite; transform-box: fill-box; transform-origin: center; }
     .arc-ccw { animation: arcSpinCCW 14s linear infinite; transform-box: fill-box; transform-origin: center; }
-    .doom-scan { animation: doomScan 5.2s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
     .footer-scan { animation: footerScan 6.5s linear infinite; }
     @media (prefers-reduced-motion: reduce) {
       .blink, .pulse-dot, .signal-flow, .signal-flow-slow, .ring-pulse, .cursor-float, .node-a, .node-b, .node-c, .arc-cw, .arc-ccw {
         animation: none !important;
       }
-      .doom-scan, .footer-scan {
+      .footer-scan {
         animation: none !important;
         opacity: 0 !important;
       }
