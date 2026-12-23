@@ -143,12 +143,24 @@
 ## Commit Bonsai
 
 <p align="center">
-  <img src="./output/bonsai-growth.gif" width="280" alt="Deterministic pixel-art bonsai grown from S3cretCode commit history">
+  <img src="./output/bonsai-display.gif" width="240" alt="Deterministic pixel-art bonsai grown from S3cretCode commit history">
 </p>
 
 <p align="center">
   This pixel-art bonsai is generated deterministically from my GitHub username and commit history using <a href="https://github.com/egorthinks/git-bonsai">git-bonsai</a>. A GitHub Action re-grows it every day so its trunk, branches, language colours, and seasonal leaves keep changing as I push new work.
 </p>
+
+<details align="center">
+  <summary><code>$ inspect doomsday.cfg</code></summary>
+  <br>
+  <p align="center">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./assets/doomsday-card-dark.svg">
+      <source media="(prefers-color-scheme: light)" srcset="./assets/doomsday-card-light.svg">
+      <img alt="Doomsday protocol CAD wireframe card" src="./assets/doomsday-card-light.svg" width="404">
+    </picture>
+  </p>
+</details>
 
 <p align="center">
   <picture>

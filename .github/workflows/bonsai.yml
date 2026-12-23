@@ -2,7 +2,7 @@ name: Grow Commit Bonsai
 
 on:
   schedule:
-    - cron: '0 3 * * *'
+    - cron: '27 5 * * *'
   workflow_dispatch:
 
 permissions:
@@ -17,5 +17,23 @@ jobs:
         with:
           user: S3cretCode
           output-dir: output
-          commit-message: 'chore: tend the bonsai'
+          commit: 'false'
           season: auto
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Crop bonsai GIFs for tight README display
+        run: |
+          pip install --quiet pillow
+          python3 scripts/crop-bonsai.py
+      - name: Commit updated bonsai assets
+        run: |
+          if git diff --quiet output/ && [ -z "$(git status --porcelain output/)" ]; then
+            echo "No bonsai changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add output/
+          git commit -m "chore: tend the bonsai"
+          git push

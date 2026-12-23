@@ -117,6 +117,26 @@ function baseStyle(mode) {
       0%, 100% { opacity: 0.95; }
       50% { opacity: 0.35; }
     }
+    @keyframes arcSpinCW {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes arcSpinCCW {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    @keyframes doomScan {
+      0% { transform: translateY(-20px); opacity: 0; }
+      12% { opacity: 0.78; }
+      88% { opacity: 0.78; }
+      100% { transform: translateY(240px); opacity: 0; }
+    }
+    @keyframes footerScan {
+      0% { transform: translateX(-80px); opacity: 0; }
+      15% { opacity: 0.65; }
+      85% { opacity: 0.65; }
+      100% { transform: translateX(460px); opacity: 0; }
+    }
     .blink { animation: blink 1.1s steps(1, end) infinite; }
     .pulse-dot { animation: pulseDot 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
     .s1 { opacity: 0; animation: fadeSlideIn 0.45s ease-out 0.10s forwards; }
@@ -130,9 +150,17 @@ function baseStyle(mode) {
     .node-a { animation: nodeGlow 3.2s ease-in-out infinite; }
     .node-b { animation: nodeGlow 4.4s ease-in-out 0.9s infinite; }
     .node-c { animation: nodeGlow 3.8s ease-in-out 1.7s infinite; }
+    .arc-cw { animation: arcSpinCW 20s linear infinite; transform-box: fill-box; transform-origin: center; }
+    .arc-ccw { animation: arcSpinCCW 14s linear infinite; transform-box: fill-box; transform-origin: center; }
+    .doom-scan { animation: doomScan 5.2s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+    .footer-scan { animation: footerScan 6.5s linear infinite; }
     @media (prefers-reduced-motion: reduce) {
-      .blink, .pulse-dot, .signal-flow, .signal-flow-slow, .ring-pulse, .cursor-float, .node-a, .node-b, .node-c {
+      .blink, .pulse-dot, .signal-flow, .signal-flow-slow, .ring-pulse, .cursor-float, .node-a, .node-b, .node-c, .arc-cw, .arc-ccw {
         animation: none !important;
+      }
+      .doom-scan, .footer-scan {
+        animation: none !important;
+        opacity: 0 !important;
       }
       .s1, .s2, .s3, .s4 {
         opacity: 1 !important;
@@ -330,10 +358,35 @@ function buildAboutCard(mode, t, card) {
         `<text x="26" y="${73 + idx * 21}" class="sans" font-size="13.6" fill="${t.textSecondary}">${esc(line)}</text>`
     )
     .join('\n');
+
+  let ironManAccent = '';
+  if (card.key === 'about-build') {
+    const mkPill = renderPill(332, 19, 'MK-VII', {
+      bg: t.secondarySoft,
+      border: t.secondaryBorder,
+      color: t.secondary,
+      fontSize: 9.2,
+      padX: 6.5,
+      height: 19,
+    });
+    const coreStroke = t.projects.chargedup;
+    const coreDot = mode === 'dark' ? '#e6edf3' : '#0284c7';
+    ironManAccent = `
+      ${mkPill.svg}
+      <g transform="translate(400, 28.5)">
+        <circle cx="0" cy="0" r="12" fill="none" stroke="${t.secondary}" stroke-width="1.2" stroke-dasharray="4.2 3.3" stroke-opacity="0.85" class="arc-cw"/>
+        <circle cx="0" cy="0" r="8" fill="none" stroke="${coreStroke}" stroke-width="1" stroke-dasharray="3.2 2.4" stroke-opacity="0.8" class="arc-ccw"/>
+        <path d="M0 -4 L3.8 2.5 H-3.8 Z" fill="none" stroke="${coreStroke}" stroke-width="1.15" stroke-linejoin="round"/>
+        <circle cx="0" cy="0.3" r="1.8" fill="${coreDot}"/>
+      </g>
+    `;
+  }
+
   const body = `
   <rect x="3" y="4" width="434" height="158" rx="12" fill="${t.surface}" stroke="${t.border}" stroke-width="1"/>
   <circle cx="30" cy="30" r="3.4" fill="${card.color}"/>
   <text x="42" y="34" class="mono" font-size="11.2" font-weight="600" letter-spacing="0.7" fill="${t.textMuted}">${esc(card.label)}</text>
+  ${ironManAccent}
   <line x1="26" y1="47.5" x2="414" y2="47.5" stroke="${t.borderSubtle}" stroke-width="1"/>
   ${lines}
   `;
@@ -694,18 +747,167 @@ function buildTechTile(mode, t, item) {
   return wrapSvg(w, h, `${item.name} (${item.role})`, mode, '', body);
 }
 
+function buildDoomsdayCard(mode, t) {
+  const w = 440;
+  const h = 228;
+  const steel = mode === 'dark' ? '#cbd5e1' : '#334155';
+  const steelDim = mode === 'dark' ? '#64748b' : '#64748b';
+  const maskFill = mode === 'dark' ? 'rgba(15, 23, 30, 0.72)' : 'rgba(15, 23, 42, 0.06)';
+  const grilleFill = mode === 'dark' ? 'rgba(52, 211, 153, 0.09)' : 'rgba(5, 150, 105, 0.08)';
+  const dotColor = mode === 'dark' ? '#334155' : '#cbd5e1';
+
+  const dots = [];
+  for (let gx = 32; gx <= 186; gx += 16) {
+    for (let gy = 62; gy <= 198; gy += 16) {
+      dots.push(`<circle cx="${gx}" cy="${gy}" r="0.9" fill="${dotColor}" opacity="0.55"/>`);
+    }
+  }
+
+  const p1 = renderPill(214, 182, 'CAD WIREFRAME', {
+    bg: t.accentSoft,
+    border: t.accentBorder,
+    color: t.accent,
+    fontSize: 9.2,
+    padX: 7,
+    height: 20,
+  });
+  const p2 = renderPill(214 + p1.width + 6, 182, 'PURE SVG', {
+    bg: t.chipBg,
+    border: t.border,
+    color: t.textSecondary,
+    fontSize: 9.2,
+    padX: 7,
+    height: 20,
+  });
+
+  const defs = `
+    <clipPath id="dd-clip-${mode}">
+      <rect x="3" y="4" width="434" height="220" rx="12"/>
+    </clipPath>
+    <clipPath id="dd-chamber-${mode}">
+      <rect x="18" y="48" width="180" height="164" rx="8"/>
+    </clipPath>
+    <linearGradient id="dd-header-${mode}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${t.surfaceAlt}"/>
+      <stop offset="100%" stop-color="${t.surface}"/>
+    </linearGradient>
+    <linearGradient id="dd-scan-${mode}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${t.accent}" stop-opacity="0"/>
+      <stop offset="80%" stop-color="${t.accent}" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="${t.accent}" stop-opacity="0.85"/>
+    </linearGradient>
+  `;
+
+  const body = `
+  <rect x="3" y="4" width="434" height="220" rx="12" fill="${t.surface}" stroke="${t.border}" stroke-width="1"/>
+  <g clip-path="url(#dd-clip-${mode})">
+    <rect x="3" y="4" width="434" height="34" fill="url(#dd-header-${mode})"/>
+    <line x1="3" y1="38.5" x2="437" y2="38.5" stroke="${t.border}" stroke-width="1"/>
+    <circle cx="22" cy="21" r="4.5" fill="${t.dotClose}" opacity="0.9"/>
+    <circle cx="37" cy="21" r="4.5" fill="${t.dotMin}" opacity="0.9"/>
+    <circle cx="52" cy="21" r="4.5" fill="${t.dotMax}" opacity="0.9"/>
+    <text x="220" y="25" text-anchor="middle" class="mono" font-size="10.8" fill="${t.textMuted}">doomsday.cfg // STANDBY</text>
+    <g transform="translate(382, 15.5)">
+      <circle cx="4" cy="5.5" r="3.2" fill="${t.accent}" class="pulse-dot"/>
+      <text x="12" y="9" class="mono" font-size="10" fill="${t.accent}">live</text>
+    </g>
+
+    <!-- Left CAD wireframe chamber -->
+    <rect x="18" y="48" width="180" height="164" rx="8" fill="${t.canvas}" stroke="${t.borderSubtle}" stroke-width="1"/>
+    <g clip-path="url(#dd-chamber-${mode})">
+      ${dots.join('')}
+      <!-- Subtle corner reticle brackets -->
+      <path d="M26 64 V56 H34 M182 56 H190 V64 M26 196 V204 H34 M182 204 H190 V196" fill="none" stroke="${t.accent}" stroke-width="1.2" stroke-opacity="0.7"/>
+
+      <!-- Doctor Doom CAD Wireframe (standalone, brushed steel + emerald) -->
+      <g transform="translate(108, 130) scale(0.56)">
+        <!-- Outer angular cloak hood -->
+        <path d="M0 -116 L-68 -80 L-92 0 L-82 94 L-44 118 M0 -116 L68 -80 L92 0 L82 94 L44 118" fill="none" stroke="${t.accent}" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter"/>
+        <!-- Inner hood fold -->
+        <path d="M0 -98 L-50 -64 L-70 6 L-60 76 M0 -98 L50 -64 L70 6 L60 76" fill="none" stroke="${steelDim}" stroke-width="1.5" stroke-dasharray="4 5" stroke-opacity="0.65"/>
+        <!-- Brushed-steel faceted faceplate -->
+        <path d="M-38 -74 L38 -74 L56 -48 L60 -8 L50 38 L36 74 L18 92 L-18 92 L-36 74 L-50 38 L-60 -8 L-56 -48 Z" fill="${maskFill}" stroke="${steel}" stroke-width="2.5" stroke-linejoin="miter"/>
+        <!-- Brow plane & vertical nasal ridge -->
+        <path d="M-46 -26 L-12 -14 L0 -20 L12 -14 L46 -26 M0 -74 V-18 M0 -10 V32" fill="none" stroke="${steel}" stroke-width="1.7" stroke-opacity="0.88"/>
+        <!-- Cheek bevels -->
+        <path d="M-50 18 L-24 30 L-32 74 M50 18 L24 30 L32 74" fill="none" stroke="${steelDim}" stroke-width="1.4" stroke-opacity="0.75"/>
+        <!-- Emerald forehead diamond -->
+        <path d="M0 -50 L7 -42 L0 -34 L-7 -42 Z" fill="${grilleFill}" stroke="${t.accent}" stroke-width="1.7"/>
+        <!-- Sharp angular emerald eye slits -->
+        <path d="M-38 -6 L-10 -1 L-12 7 L-36 3 Z" fill="${t.accent}" stroke="${t.accent}" stroke-width="1"/>
+        <path d="M38 -6 L10 -1 L12 7 L36 3 Z" fill="${t.accent}" stroke="${t.accent}" stroke-width="1"/>
+        <!-- Riveted metallic mouth grille -->
+        <path d="M-26 38 H26 L22 72 H-22 Z" fill="${grilleFill}" stroke="${t.accent}" stroke-width="1.8"/>
+        <path d="M-16 38 V72 M-6 38 V72 M6 38 V72 M16 38 V72 M-24 50 H24 M-23 61 H23" stroke="${steel}" stroke-width="1.4" stroke-opacity="0.9"/>
+        <!-- Corner rivets -->
+        <circle cx="-36" cy="34" r="2.2" fill="${t.accent}"/>
+        <circle cx="36" cy="34" r="2.2" fill="${t.accent}"/>
+        <circle cx="-30" cy="68" r="2" fill="${steel}"/>
+        <circle cx="30" cy="68" r="2" fill="${steel}"/>
+      </g>
+
+      <!-- Slow vertical emerald scanline -->
+      <rect x="18" y="48" width="180" height="22" fill="url(#dd-scan-${mode})" class="doom-scan"/>
+    </g>
+
+    <!-- Right telemetry column -->
+    <text x="214" y="65" class="mono" font-size="9.8" font-weight="600" letter-spacing="0.8" fill="${t.accent}">EASTER EGG // DOOMSDAY</text>
+    <text x="214" y="88" class="sans" font-size="18.5" font-weight="700" letter-spacing="-0.3" fill="${t.textPrimary}">Doomsday Protocol</text>
+    <line x1="214" y1="100.5" x2="418" y2="100.5" stroke="${t.borderSubtle}" stroke-width="1"/>
+
+    <text x="214" y="121" class="mono" font-size="10.2" fill="${t.textMuted}">MODE</text>
+    <text x="282" y="121" class="mono" font-size="10.2" fill="${t.textPrimary}">STANDBY</text>
+
+    <text x="214" y="138" class="mono" font-size="10.2" fill="${t.textMuted}">ARMOR</text>
+    <text x="282" y="138" class="mono" font-size="10.2" fill="${t.textPrimary}">BRUSHED STEEL</text>
+
+    <text x="214" y="155" class="mono" font-size="10.2" fill="${t.textMuted}">SIGNAL</text>
+    <text x="282" y="155" class="mono" font-size="10.2" fill="${t.textPrimary}">EMERALD // 532 NM</text>
+
+    <text x="214" y="172" class="mono" font-size="10.2" fill="${t.textMuted}">STATUS</text>
+    <text x="282" y="172" class="mono" font-size="10.2" font-weight="600" fill="${t.accent}">MONITORING</text>
+
+    ${p1.svg}
+    ${p2.svg}
+  </g>
+  `;
+  return wrapSvg(w, h, 'Doomsday protocol CAD wireframe card', mode, defs, body);
+}
+
 function buildFooter(mode, t) {
   const w = 440;
   const h = 56;
+  const steel = mode === 'dark' ? '#cbd5e1' : '#334155';
+  const defs = `
+    <clipPath id="ft-clip-${mode}">
+      <rect x="3" y="4" width="434" height="48" rx="10"/>
+    </clipPath>
+    <linearGradient id="ft-beam-${mode}" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="${t.accent}" stop-opacity="0"/>
+      <stop offset="50%" stop-color="${t.accent}" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="${t.accent}" stop-opacity="0"/>
+    </linearGradient>
+  `;
   const body = `
   <rect x="3" y="4" width="434" height="48" rx="10" fill="${t.surface}" stroke="${t.border}" stroke-width="1"/>
-  <text x="22" y="32.5" class="mono" font-size="12.5" fill="${t.textSecondary}"><tspan fill="${t.accent}">$</tspan> echo &quot;thanks for stopping by&quot;</text>
-  <g transform="translate(324, 22)">
-    <circle cx="4.5" cy="6" r="3.4" fill="${t.accent}" class="pulse-dot"/>
-    <text x="15" y="10.2" class="mono" font-size="12.5" font-weight="600" fill="${t.textPrimary}">S3cretCode</text>
+  <g clip-path="url(#ft-clip-${mode})">
+    <rect x="0" y="4" width="38" height="48" fill="url(#ft-beam-${mode})" class="footer-scan"/>
+    <path d="M10 17 V11 H16 M424 11 H430 V17 M10 39 V45 H16 M424 45 H430 V39" fill="none" stroke="${t.accent}" stroke-width="1.2" stroke-opacity="0.55"/>
+    <text x="24" y="32.5" class="mono" font-size="12.2" fill="${t.textSecondary}"><tspan fill="${t.accent}">$</tspan> echo &quot;thanks for stopping by&quot;</text>
+    <!-- Minimalist steel/emerald Doom crest -->
+    <g transform="translate(300, 19)">
+      <path d="M9 1 L16 5.2 L14.8 13.8 L9 17 L3.2 13.8 L2 5.2 Z" fill="none" stroke="${t.accent}" stroke-width="1.15" stroke-linejoin="miter"/>
+      <path d="M5.2 6.8 H12.8 L12 12.2 L9 14.2 L6 12.2 Z" fill="none" stroke="${steel}" stroke-width="1"/>
+      <rect x="6.5" y="8.4" width="2" height="1.2" fill="${t.accent}"/>
+      <rect x="9.5" y="8.4" width="2" height="1.2" fill="${t.accent}"/>
+    </g>
+    <g transform="translate(324, 22)">
+      <circle cx="4.5" cy="6" r="3.4" fill="${t.accent}" class="pulse-dot"/>
+      <text x="15" y="10.2" class="mono" font-size="12.5" font-weight="600" fill="${t.textPrimary}">S3cretCode</text>
+    </g>
   </g>
   `;
-  return wrapSvg(w, h, 'S3cretCode profile footer', mode, '', body);
+  return wrapSvg(w, h, 'S3cretCode profile footer', mode, defs, body);
 }
 
 const aboutCards = [
@@ -824,6 +1026,7 @@ for (const mode of ['dark', 'light']) {
     [`project-getpointr-stage-${mode}.svg`, buildGetPointrStage(mode, t)],
     ...halfProjects.map((p) => [`project-${p.id}-${mode}.svg`, buildProjectCard(mode, t, p)]),
     ...techItems.map((item) => [`tech-${item.id}-${mode}.svg`, buildTechTile(mode, t, item)]),
+    [`doomsday-card-${mode}.svg`, buildDoomsdayCard(mode, t)],
     [`footer-${mode}.svg`, buildFooter(mode, t)],
   ];
   for (const [name, content] of files) {
